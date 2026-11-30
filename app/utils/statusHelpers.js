@@ -43,6 +43,10 @@ const STATUS_COLOR_MAP = {
   CANCELLED: 'bg-red-100 text-red-800',
   COMPLETED: 'bg-green-100 text-green-800',
 
+  // Ticket details status
+  ASSIGNED: 'bg-violet-100 text-violet-800',
+  DEVICE_ALLOCATED: 'bg-cyan-100 text-cyan-800',
+
   // Allocation 
   ALLOCATED: 'bg-green-100 text-green-800',
   ALLOCATION_COMPLETED: 'bg-slate-200 text-slate-800',
@@ -50,14 +54,25 @@ const STATUS_COLOR_MAP = {
   NO_ALLOCATION: 'bg-yellow-100 text-yellow-800',
 
   // Asset 
+  ALLOCATION: 'bg-green-100 text-green-800',
+  ASSET_CREATED: 'bg-indigo-100 text-indigo-800',
+  ASSET_UPDATE: 'bg-sky-100 text-sky-800',
+  LEASE_EXTENSION_CREATED: 'bg-amber-100 text-amber-800',
+  LEASE_EXTENSION: 'bg-gray-100 text-gray-800',
+  RETURN_REQUESTED: 'bg-amber-100 text-amber-800',
+  RETURN_ACCEPTED: 'bg-green-100 text-green-800',
+  TRANSFER: 'bg-blue-100 text-blue-800',
+  ACCEPTED: 'bg-green-100 text-green-800',
   IN_STOCK: 'bg-blue-100 text-blue-800',
   AVAILABLE: 'bg-blue-100 text-blue-800',
-  REPAIR: 'bg-red-100 text-red-800',
-  UNDER_REPAIR: 'bg-red-100 text-red-800',
-  IN_REPAIR: 'bg-yellow-100 text-yellow-800',
+  REPAIR: 'bg-orange-100 text-orange-800',
+  UNDER_REPAIR: 'bg-orange-100 text-orange-800',
+  IN_REPAIR: 'bg-orange-100 text-orange-800',
+  REPAIR_COMPLETED: 'bg-green-100 text-green-800',
   PARTED_OUT: 'bg-orange-100 text-orange-800',
   DISPOSED: 'bg-purple-100 text-purple-800',
-  SCRAP: 'bg-stone-200 text-stone-700',
+  SCRAP: 'bg-red-100 text-red-800',
+  SCRAPPED: 'bg-red-100 text-red-800',
   RETIRED: 'bg-gray-100 text-gray-800',
   RETURNED: 'bg-gray-100 text-gray-800',
 
