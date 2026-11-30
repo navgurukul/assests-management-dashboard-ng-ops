@@ -43,6 +43,10 @@ const STATUS_COLOR_MAP = {
   CANCELLED: 'bg-red-100 text-red-800',
   COMPLETED: 'bg-green-100 text-green-800',
 
+  // Ticket details status
+  ASSIGNED: 'bg-violet-100 text-violet-800',
+  DEVICE_ALLOCATED: 'bg-cyan-100 text-cyan-800',
+
   // Allocation 
   ALLOCATED: 'bg-green-100 text-green-800',
   ALLOCATION_COMPLETED: 'bg-slate-200 text-slate-800',
