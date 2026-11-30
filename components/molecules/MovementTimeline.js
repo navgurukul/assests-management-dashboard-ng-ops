@@ -19,16 +19,14 @@ function movementDotColor(movementType) {
   if (type.includes('LEASE_EXTENSION_CREATED')) return 'bg-amber-500 border-amber-300';
   if (type.includes('LEASE_EXTENSION')) return 'bg-gray-500 border-gray-300';
   if (type.includes('RETURN_REQUESTED')) return 'bg-amber-500 border-amber-300';
-  if (type.includes('RETURN_ACCEPTED') || type.includes('RETURN ACCEPTED')) return 'bg-green-500 border-green-300';
+  if (type.includes('RETURN_ACCEPTED')) return 'bg-green-500 border-green-300';
   if (type.includes('ALLOCATION') || type.includes('ALLOCATED')) return 'bg-green-500 border-green-300';
   if (type.includes('TRANSFER'))  return 'bg-blue-500 border-blue-300';
   if (type.includes('ACCEPTED'))  return 'bg-green-500 border-green-300';
   if (type.includes('DISPOSED'))  return 'bg-purple-500 border-purple-300';
-  if (type.includes('REPAIR_COMPLETED')) return 'bg-orange-500 border-orange-300';
-  if (type.includes('IN_REPAIR'))  return 'bg-yellow-500 border-yellow-300';
-
-  if (type.includes('REPAIR'))  return 'bg-red-500 border-red-300';
-  if (type.includes('SCRAP'))   return 'bg-stone-500 border-stone-300';
+  if (type.includes('REPAIR_COMPLETED')) return 'bg-green-500 border-green-300';
+  if (type.includes('REPAIR'))  return 'bg-orange-500 border-orange-300';
+  if (type.includes('SCRAP'))   return 'bg-red-500 border-red-300';
   return 'bg-gray-400 border-gray-300';
 }
 
