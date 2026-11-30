@@ -541,13 +541,16 @@ export default function AssetDetails({ assetId, assetData, isLoading, isError, e
   const getStatusColor = () => {
     switch (assetDetails.status) {
       case 'REPAIR':
-        return 'text-red-600';
+      case 'UNDER_REPAIR':
+      case 'IN_REPAIR':
+        return 'text-orange-600';
       case 'ALLOCATED':
         return 'text-green-600';
       case 'IN_STOCK':
         return 'text-blue-600';
       case 'SCRAP':
-        return 'text-gray-600';
+      case 'SCRAPPED':
+        return 'text-red-600';
       case 'PARTED_OUT':
         return 'text-orange-600';
       case 'DISPOSED':
