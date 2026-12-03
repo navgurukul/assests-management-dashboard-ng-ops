@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import * as Yup from 'yup';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import GenericForm from '@/components/molecules/GenericForm';
@@ -17,8 +18,36 @@ export default function CreateAsset() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [assetCategoryId, setAssetCategoryId] = useState('');
   const [assetCategoryName, setAssetCategoryName] = useState('');
+  const [creationMode, setCreationMode] = useState('single');
 
   const currentConfig = getCategoryConfig(assetCategoryName) ?? getNoCategoryConfig();
+  const handleCreationModeChange = (mode) => { setCreationMode(mode); setAssetCategoryId(''); setAssetCategoryName('');};
+  
+  const bulkExcludedFields = new Set([
+    'serialNumber', 'serviceBillDocument', 'amcDocument', 'needsServicing',
+    'hasAmcInsurance', 'inspectionDate', 'nextInspectionDate', 'inspectionStatus', 'inspectionCost',
+    'inspectionRemark', 'serviceDate', 'nextServiceDate', 'serviceStatus', 'serviceProvider',
+    'serviceCost', 'serviceRemark', 'amcStartDate', 'amcExpiryDate', 'healthStatus', 'amcProvider',
+    'amcCost', 'amcProviderDetails', 'amcRemark', 'cost',
+  ]);
+
+  const bulkAssetFields = currentConfig.fields
+    .filter((field) => !bulkExcludedFields.has(field.name))
+    .map((field) => field.name === 'assetTypeId'
+      ? { ...field, filterFn: (assetType) => assetType.name !== 'Laptop' }
+      : field);
+  const assetTypeFieldIndex = bulkAssetFields.findIndex((field) => field.name === 'assetTypeId');
+  const bulkFields = [
+    ...bulkAssetFields.slice(0, assetTypeFieldIndex + 1),
+    { name: 'count', label: 'Quantity', type: 'number', min: 1, max: 100, required: true, placeholder: 'e.g. 10' },
+    ...bulkAssetFields.slice(assetTypeFieldIndex + 1),
+  ];
+  const bulkInitialValues = { ...currentConfig.initialValues, count: '', assetCategoryId };
+  const bulkValidationSchema = Yup.object().shape({
+    ...currentConfig.validationSchema.fields,
+    count: Yup.number().transform((value, originalValue) => (originalValue === '' ? undefined : value)).typeError('Quantity must be a number').integer('Quantity must be a whole number').min(1).max(100).required('Quantity is required'),
+    serialNumber: Yup.string().notRequired(),
+  });
 
   const handleFormSubmit = async (values) => {
     if (!assetCategoryId) {
@@ -28,12 +57,18 @@ export default function CreateAsset() {
 
     setIsSubmitting(true);
 
-    // Show loading toast
-    const loadingToastId = toast.loading('Creating asset...');
+    if (creationMode === 'bulk' && values.assetTypeName === 'Laptop') {
+      toast.error('Bulk creation is not available for laptops.');
+      setIsSubmitting(false);
+      return;
+    }
+
+    const loadingToastId = toast.loading(creationMode === 'bulk' ? 'Creating assets...' : 'Creating asset...');
 
     try {
       // Coerce string fields the API expects as numbers; strip internal form-only fields
       const {
+        count,
         assetTypeName,
         assetCategoryId: _assetCategoryId,
         assetCategoryName: _assetCategoryName,
@@ -70,6 +105,23 @@ export default function CreateAsset() {
 
       const toNumber = (value) =>
         value !== '' && value !== null && value !== undefined ? Number(value) : undefined;
+
+      if (creationMode === 'bulk') {
+        const { status: _status, condition: _condition, charger: _charger,...sharedDetails } = rest;
+        const bulkPayload = {
+          count: Number(count),
+          ...sharedDetails,
+          purchaseDate: values.sourceType === 'PURCHASED' ? values.purchaseDate : undefined,
+          purchaseBillId: purchaseBills?.[0]?.id || undefined,
+        };
+        const filteredBulkPayload = Object.fromEntries(
+          Object.entries(bulkPayload).filter(([, value]) => value !== '' && value !== undefined && value !== null),
+        );
+        await apiService.post(config.endpoints.assets.bulkCreate, filteredBulkPayload);
+        toast.success(`${count} assets created successfully!`);
+        router.push('/assets');
+        return;
+      }
 
       const assetTypeFieldMap = {
         processor: ['Laptop', 'Desktop', 'Server', 'CPU', 'Tablet', 'Smartphone'],
@@ -213,13 +265,43 @@ export default function CreateAsset() {
           />
 
           <div className="bg-(--surface) text-foreground rounded-xl shadow-sm border border-(--border) p-6">
-            <h1 className="text-xl font-bold mb-2">Register New Asset</h1>
-            <p className="text-(--muted)">Fill in the details below to register a new asset in your inventory system</p>
+            <h1 className="text-xl font-bold mb-2">{creationMode === 'bulk' ? 'Register Multiple Assets' : 'Register New Asset'}</h1>
+            <p className="text-(--muted)">Fill in the details below to register assets in your inventory system</p>
           </div>
         </div>
 
         {/* Form Container */}
         <div className="bg-(--surface) text-foreground rounded-xl shadow-lg border border-(--border) p-8">
+          <div className="mb-6">
+            <p className="mb-2 text-sm font-medium text-foreground">Creation mode</p>
+            <div
+              className="flex w-full rounded-lg border border-(--border) bg-(--surface-soft) p-1"
+              role="group"
+              aria-label="Asset creation mode"
+            >
+              {[
+                { id: 'single', label: 'Single asset' },
+                { id: 'bulk', label: 'Bulk create' },
+              ].map((mode) => {
+                const isActive = creationMode === mode.id;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => handleCreationModeChange(mode.id)}
+                    className={`flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-(--surface) text-(--theme-main) shadow-sm'
+                        : 'text-(--muted) hover:text-foreground'
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <div className="mb-6">
             <ApiAutocomplete
               name={assetCategoryField.name}
@@ -253,13 +335,13 @@ export default function CreateAsset() {
           </div>
 
           <GenericForm
-            key={assetCategoryId}
-            fields={currentConfig.fields}
-            initialValues={{ ...currentConfig.initialValues, assetCategoryId }}
-            validationSchema={currentConfig.validationSchema}
+            key={`${assetCategoryId}-${creationMode}`}
+            fields={creationMode === 'bulk' ? bulkFields : currentConfig.fields}
+            initialValues={creationMode === 'bulk' ? bulkInitialValues : { ...currentConfig.initialValues, assetCategoryId }}
+            validationSchema={creationMode === 'bulk' ? bulkValidationSchema : currentConfig.validationSchema}
             onSubmit={handleFormSubmit}
             onCancel={handleCancel}
-            submitButtonText="Create Asset"
+            submitButtonText={creationMode === 'bulk' ? 'Create Assets' : 'Create Asset'}
             isSubmitting={isSubmitting}
             fieldCallbacks={fieldCallbacks}
           />
