@@ -21,6 +21,7 @@ const config = {
     assets: {
       list: '/assets',
       create: '/assets',
+      bulkCreate: '/assets/bulk',
       update: (id) => `/assets/${id}`,
       updateDetails: (id) => `/assets/details/${id}`,
       delete: (id) => `/assets/${id}`,
