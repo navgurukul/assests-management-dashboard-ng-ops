@@ -70,8 +70,8 @@ export default function UserProfileDetails() {
       return false;
     }
 
-    // STUDENT, EMPLOYEE: only 'userprofile' tab
-    if ((currentRole === 'STUDENT' || currentRole === 'EMPLOYEE') && tab.id !== 'userprofile') {
+    // STUDENT, EMPLOYEE, RESIDENTIAL_TEAM: only 'userprofile' tab
+    if ((currentRole === 'STUDENT' || currentRole === 'EMPLOYEE' || currentRole === 'RESIDENTIAL_TEAM') && tab.id !== 'userprofile') {
       return false;
     }
 
