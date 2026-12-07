@@ -23,29 +23,37 @@ export default function CreateAsset() {
   const currentConfig = getCategoryConfig(assetCategoryName) ?? getNoCategoryConfig();
   const handleCreationModeChange = (mode) => { setCreationMode(mode); setAssetCategoryId(''); setAssetCategoryName('');};
   
+  // Categories whose assets need a unique identifier per asset (serial no., vehicle no.),
+  // which bulk creation cannot collect individually.
+  const bulkBlockedCategories = new Set(['IT & Electronics', 'Vehicles & Mobility']);
+  const categoryFilterFn = creationMode === 'bulk'
+    ? (category) => assetCategoryField.filterFn(category) && !bulkBlockedCategories.has(category.name)
+    : assetCategoryField.filterFn;
+
   const bulkExcludedFields = new Set([
     'serialNumber', 'serviceBillDocument', 'amcDocument', 'needsServicing',
     'hasAmcInsurance', 'inspectionDate', 'nextInspectionDate', 'inspectionStatus', 'inspectionCost',
     'inspectionRemark', 'serviceDate', 'nextServiceDate', 'serviceStatus', 'serviceProvider',
     'serviceCost', 'serviceRemark', 'amcStartDate', 'amcExpiryDate', 'healthStatus', 'amcProvider',
-    'amcCost', 'amcProviderDetails', 'amcRemark', 'cost',
+    'amcCost', 'amcProviderDetails', 'amcRemark',
   ]);
 
   const bulkAssetFields = currentConfig.fields
     .filter((field) => !bulkExcludedFields.has(field.name))
-    .map((field) => field.name === 'assetTypeId'
-      ? { ...field, filterFn: (assetType) => assetType.name !== 'Laptop' }
-      : field);
+    .map((field) => {
+      if (field.name === 'cost') return { ...field, label: 'Cost (per asset)', placeholder: 'Enter cost of each asset (optional)' };
+      return field;
+    });
   const assetTypeFieldIndex = bulkAssetFields.findIndex((field) => field.name === 'assetTypeId');
   const bulkFields = [
     ...bulkAssetFields.slice(0, assetTypeFieldIndex + 1),
-    { name: 'count', label: 'Quantity', type: 'number', min: 1, max: 100, required: true, placeholder: 'e.g. 10' },
+    { name: 'count', label: 'Quantity', type: 'number', min: 1, max: 50, required: true, placeholder: 'e.g. 10' },
     ...bulkAssetFields.slice(assetTypeFieldIndex + 1),
   ];
   const bulkInitialValues = { ...currentConfig.initialValues, count: '', assetCategoryId };
   const bulkValidationSchema = Yup.object().shape({
     ...currentConfig.validationSchema.fields,
-    count: Yup.number().transform((value, originalValue) => (originalValue === '' ? undefined : value)).typeError('Quantity must be a number').integer('Quantity must be a whole number').min(1).max(100).required('Quantity is required'),
+    count: Yup.number().transform((value, originalValue) => (originalValue === '' ? undefined : value)).typeError('Quantity must be a number').integer('Quantity must be a whole number').min(1, 'Quantity must be at least 1').max(50, 'You can create at most 50 assets at once').required('Quantity is required'),
     serialNumber: Yup.string().notRequired(),
   });
 
@@ -57,8 +65,8 @@ export default function CreateAsset() {
 
     setIsSubmitting(true);
 
-    if (creationMode === 'bulk' && values.assetTypeName === 'Laptop') {
-      toast.error('Bulk creation is not available for laptops.');
+    if (creationMode === 'bulk' && bulkBlockedCategories.has(assetCategoryName)) {
+      toast.error(`Bulk creation is not available for ${assetCategoryName}.`);
       setIsSubmitting(false);
       return;
     }
@@ -111,6 +119,7 @@ export default function CreateAsset() {
         const bulkPayload = {
           count: Number(count),
           ...sharedDetails,
+          cost: toNumber(sharedDetails.cost) ?? 0, // per-asset cost, not the total
           purchaseDate: values.sourceType === 'PURCHASED' ? values.purchaseDate : undefined,
           purchaseBillId: purchaseBills?.[0]?.id || undefined,
         };
@@ -313,7 +322,7 @@ export default function CreateAsset() {
               valueKey={assetCategoryField.valueKey}
               dataPath={assetCategoryField.dataPath}
               isRequired={assetCategoryField.required}
-              filterFn={assetCategoryField.filterFn}
+              filterFn={categoryFilterFn}
               value={assetCategoryId}
               onChange={(e) => {
                 const categoryId = e.target.value;
