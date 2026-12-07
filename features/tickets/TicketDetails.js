@@ -393,7 +393,7 @@ export default function TicketDetails({ ticketId, ticketData, onBack, isLoading,
     router.push(`/allocations/create?ticketId=${ticket?.id || ticketId}`);
   }
 
-  const isStudentOrEmployee = loggedInUserRole === 'STUDENT' || loggedInUserRole === 'EMPLOYEE';
+  const isStudentOrEmployee = loggedInUserRole === 'STUDENT' || loggedInUserRole === 'EMPLOYEE' || loggedInUserRole === 'RESIDENTIAL_TEAM';
   const isItRole = IT_ROLES.includes(loggedInUserRole);
 
   return (

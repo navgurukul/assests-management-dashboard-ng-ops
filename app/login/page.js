@@ -74,8 +74,8 @@ function LoginContent() {
     const referrer = searchParams.get('referrer');
     const primaryRole = rolesList[0] || userRole || user?.role; 
 
-   // ALWAYS redirect STUDENT, EMPLOYEE, MANAGER to /userprofile instantly
-    if (primaryRole === 'STUDENT' || primaryRole === 'EMPLOYEE' || primaryRole === 'MANAGER') {
+   // ALWAYS redirect STUDENT, EMPLOYEE, RESIDENTIAL_TEAM, MANAGER to /userprofile instantly
+    if (primaryRole === 'STUDENT' || primaryRole === 'EMPLOYEE' || primaryRole === 'RESIDENTIAL_TEAM' || primaryRole === 'MANAGER') {
       sessionStorage.removeItem('redirectAfterLogin'); // clear any stuck redirects
       router.push('/userprofile');
       return;
