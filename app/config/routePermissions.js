@@ -12,8 +12,9 @@
  */
 
 // Role groups for easier maintenance
-export const IT_ROLES = ['ADMIN', 'IT_LEAD', 'IT_COORDINATOR', 'OPERATION', 'RESIDENTIAL_TEAM'];
-export const END_USER_ROLES = ['STUDENT', 'MANAGER', 'EMPLOYEE'];
+export const IT_ROLES = ['ADMIN', 'IT_LEAD', 'IT_COORDINATOR', 'OPERATION'];
+// RESIDENTIAL_TEAM members are employees with no extra IT duties — same access as EMPLOYEE
+export const END_USER_ROLES = ['STUDENT', 'MANAGER', 'EMPLOYEE', 'RESIDENTIAL_TEAM'];
 // CAMPUS_MANAGER behaves like MANAGER but also gets /assets access
 export const MANAGER_ROLES = ['MANAGER', 'CAMPUS_MANAGER'];
 export const ALL_AUTHENTICATED = [...IT_ROLES, ...END_USER_ROLES, 'CAMPUS_MANAGER'];
