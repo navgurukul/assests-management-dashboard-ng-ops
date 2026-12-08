@@ -82,8 +82,9 @@ export default function UserProfileDetails() {
       return false;
     }
 
-    // reporteesassets: visible only for ADMIN (managers use sidebar page instead)
-    if (tab.id === 'reporteesassets' && currentRole !== 'ADMIN') {
+    // ticketforapproval & reporteesassets: visible only for ADMIN here
+    // (MANAGER / CAMPUS_MANAGER use the sidebar pages instead; other roles cannot approve)
+    if ((tab.id === 'ticketforapproval' || tab.id === 'reporteesassets') && currentRole !== 'ADMIN') {
       return false;
     }
 
