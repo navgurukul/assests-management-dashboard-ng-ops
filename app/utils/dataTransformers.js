@@ -234,12 +234,12 @@ export const transformComponentForTable = (component) => {
 
 export const transformAllocationForTable = (allocation) => {
   // Try multiple possible field paths for user name
-  const userName = getNestedValue(allocation, 'user.name') || 
-                   getNestedValue(allocation, 'user.userName') ||
-                   getNestedValue(allocation, 'user.fullName') ||
-                   getNestedValue(allocation, 'user.email') ||
+  const userName = getNestedValue(allocation, 'user.name', null) ||
+                   getNestedValue(allocation, 'user.userName', null) ||
+                   getNestedValue(allocation, 'user.fullName', null) ||
+                   getNestedValue(allocation, 'user.email', null) ||
                    allocation.userName ||
-                   allocation.userId || 
+                   allocation.requestRaisedBy ||
                    'N/A';
   
   // Handle asset display - supports both single asset and multiple assets
@@ -253,7 +253,7 @@ export const transformAllocationForTable = (allocation) => {
     assetDisplay = allocation.assetIds.length === 1
       ? allocation.assetIds[0]
       : `${allocation.assetIds.length} Assets`;
-  } else if (getNestedValue(allocation, 'asset.assetTag')) {
+  } else if (allocation.asset?.assetTag) {
     assetDisplay = allocation.asset.assetTag;
   } else if (allocation.assetId) {
     assetDisplay = allocation.assetId;
