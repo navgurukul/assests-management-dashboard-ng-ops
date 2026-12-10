@@ -174,12 +174,21 @@ export default function StepperForm({
                   }
                 }
 
+                // Handle conditionally required fields (requiredIf)
+                const renderedField = field.requiredIf
+                  ? {
+                      ...field,
+                      required:
+                        formikProps.values[field.requiredIf.field] === field.requiredIf.value,
+                    }
+                  : field;
+
                 return (
                   <div
                     key={field.name}
                     className={field.type === 'textarea' || field.type === 'document-selector' ? 'md:col-span-2' : ''}
                   >
-                    <FormField field={field} formik={formikProps} />
+                    <FormField field={renderedField} formik={formikProps} />
                   </div>
                 );
               })}

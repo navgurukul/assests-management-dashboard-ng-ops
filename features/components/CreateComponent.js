@@ -98,6 +98,14 @@ export default function CreateComponent() {
         delete payload.warrantyExpiryDate;
       }
 
+      // Drop empty optional fields: the API rejects "" for uuid/date fields
+      // (e.g. sourceAssetId, extractedByUserId, locationId, extractionDate)
+      Object.keys(payload).forEach((key) => {
+        if (payload[key] === '' || payload[key] === null || payload[key] === undefined) {
+          delete payload[key];
+        }
+      });
+
       
       // Make API call to create component
       const response = await apiService.post(
