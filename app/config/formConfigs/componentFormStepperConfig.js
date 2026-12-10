@@ -245,10 +245,12 @@ export const componentStepperConfig = [
         name: 'documents',
         label: 'Bills/Invoices/Documents',
         type: 'document-selector',
-        required: true,
+        required: false,
+        // Bills/invoices are mandatory only for new purchases; extracted components may not have any
+        requiredIf: { field: 'sourceType', value: 'NEW_PURCHASE' },
         allowMultiple: true,
         documentType: 'INVOICE',
-        helpText: 'You must upload or link at least one document. You can link to existing Bills or upload new ones. One bill can be linked to multiple components.Upload files with descriptive names. Avoid generic names like IMG_1234, Screenshot, or WhatsApp Image. '
+        helpText: 'At least one document is required for New Purchase (optional for components extracted from an old device). You can link to existing Bills or upload new ones. One bill can be linked to multiple components.Upload files with descriptive names. Avoid generic names like IMG_1234, Screenshot, or WhatsApp Image. '
       }
     ]
   }
@@ -288,9 +290,13 @@ export const componentFormValidationSchema = Yup.object().shape({
       then: (schema) => schema.required('Condition is required'),
       otherwise: (schema) => schema.notRequired()
     }),
-  documents: Yup.array()
-    .min(1, 'At least one document is required')
-    .required('Please upload or link at least one document')
+  documents: Yup.array().when('sourceType', {
+    is: 'NEW_PURCHASE',
+    then: (schema) => schema
+      .min(1, 'At least one document is required')
+      .required('Please upload or link at least one document'),
+    otherwise: (schema) => schema.notRequired()
+  })
 });
 
 // Initial values for form
